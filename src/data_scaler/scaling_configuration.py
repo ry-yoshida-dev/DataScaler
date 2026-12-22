@@ -6,12 +6,13 @@ from collections.abc import Mapping
 from typing import Protocol
 
 import numpy as np
+from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
 
 from .scaling_kind import ScalingKind
 from .scaling_strategy import ScalingStrategy
 from .statistic_spec import StatisticSpec
-from .types import FloatArray, JsonValue, NumericArray
+from .types import JsonValue
 
 
 class ScalingConfigurationLike(Protocol):

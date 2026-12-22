@@ -5,9 +5,8 @@ from __future__ import annotations
 from typing import Protocol
 
 import numpy as np
+from array_type import NumericArray
 from numpy.typing import NDArray
-
-from .types import NumericArray
 
 
 class PredictorLike[PredictionT: np.generic](Protocol):

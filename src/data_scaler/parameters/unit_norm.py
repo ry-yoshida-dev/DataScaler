@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import override
 
 import numpy as np
+from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
 from sklearn.preprocessing import Normalizer
 
@@ -16,7 +17,6 @@ from ..scaling_strategy import ScalingStrategy
 from ..statistic_constraint import StatisticConstraint
 from ..statistic_shape import StatisticShape
 from ..statistic_spec import StatisticSpec
-from ..types import FloatArray, NumericArray
 
 
 @dataclass(frozen=True, kw_only=True)

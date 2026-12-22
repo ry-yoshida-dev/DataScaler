@@ -5,9 +5,9 @@ from __future__ import annotations
 from typing import Protocol
 
 import numpy as np
+from array_type import NumericArray
 
 from ..pipeline import PipelineLike
-from ..types import NumericArray
 
 
 class ScoringPipelineLike[PredictionT: np.generic](PipelineLike[PredictionT], Protocol):

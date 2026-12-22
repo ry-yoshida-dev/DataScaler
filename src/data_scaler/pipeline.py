@@ -6,9 +6,8 @@ from collections.abc import Mapping
 from typing import Protocol, Self
 
 import numpy as np
+from array_type import NumericArray
 from numpy.typing import NDArray
-
-from .types import NumericArray
 
 
 class PipelineLike[PredictionT: np.generic](Protocol):

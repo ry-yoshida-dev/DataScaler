@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import Protocol
 
 import numpy as np
+from array_type import FloatArray, NumericArray
 
-from ..types import FloatArray, NumericArray
 from .scoring import ScoringPredictorLike
 
 

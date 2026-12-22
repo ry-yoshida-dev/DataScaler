@@ -3,13 +3,13 @@ from __future__ import annotations
 import warnings
 
 import numpy as np
+from array_type import NumericArray
 from numpy.typing import NDArray
 
 from ..feature_validator import FeatureValidator
 from ..scaling_configuration import ScalingConfigurationLike
 from ..statistic_shape import StatisticShape
 from ..transformers import IncrementalTransformerLike
-from ..types import NumericArray
 from .invertible import InvertibleScaler
 
 

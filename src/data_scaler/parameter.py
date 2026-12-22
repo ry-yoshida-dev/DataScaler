@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast, overload
 
 import numpy as np
+from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
 from sklearn.pipeline import Pipeline
 
@@ -20,7 +21,7 @@ from .scaling_kind import ScalingKind
 from .scaling_strategy import ScalingStrategy
 from .statistic_spec import StatisticSpec
 from .transformer import TransformerLike
-from .types import FloatArray, JsonValue, NumericArray
+from .types import JsonValue
 
 if TYPE_CHECKING:
     from .scaler import Scaler

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from typing import Protocol
 
+from array_type import FloatArray, NumericArray
+
 from ..transformer import TransformerLike
-from ..types import FloatArray, NumericArray
 
 
 class InvertibleTransformerLike(TransformerLike, Protocol):

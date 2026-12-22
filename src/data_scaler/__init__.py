@@ -1,3 +1,5 @@
+from array_type import FloatArray, NumericArray
+
 from .feature_scaling import FeatureScaling
 from .options import Norm, OutputDistribution, PowerMethod
 from .parameter import ScalingParameters
@@ -26,7 +28,7 @@ from .statistic_constraint import StatisticConstraint
 from .statistic_shape import StatisticShape
 from .statistic_spec import StatisticSpec
 from .transformer import TransformerLike
-from .types import FloatArray, JsonValue, NumericArray
+from .types import JsonValue
 
 __all__ = [
     "FeatureScaling",

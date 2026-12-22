@@ -6,6 +6,7 @@ from typing import Final, cast
 
 import numpy as np
 import sklearn
+from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
 from sklearn.exceptions import NotFittedError
 from sklearn.pipeline import Pipeline
@@ -14,7 +15,6 @@ from .feature_validator import FeatureValidator
 from .scaler_state import ScalerState
 from .scaling_configuration import ScalingConfigurationLike
 from .transformer import TransformerLike
-from .types import FloatArray, NumericArray
 
 PACKAGE_DIRECTORY: Final[str] = str(Path(__file__).parent)
 

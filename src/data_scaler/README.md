@@ -8,7 +8,7 @@ Scaling and normalization strategies. Parameter classes configure a strategy and
 
 | Component | Description |
 |-----------|-------------|
-| [types.py](./types.py) | Type aliases for numeric data and serialized parameters. |
+| [types.py](./types.py) | Type aliases for serialized parameters. |
 | [feature_validator.py](./feature_validator.py) | `FeatureValidator`, runtime checks of feature matrices. |
 | [scaling_kind.py](./scaling_kind.py) | `ScalingKind`, what a strategy does to the values. |
 | [scaling_strategy.py](./scaling_strategy.py) | `ScalingStrategy`, the stable identifier of a strategy in saved scalers. |
