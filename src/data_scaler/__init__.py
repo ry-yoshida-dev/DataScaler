@@ -14,9 +14,17 @@ from .parameters import (
     UnitNormScalingParameters,
 )
 from .pipeline import PipelineLike
-from .pipelines import ProbabilisticPipelineLike, ScoringPipelineLike
+from .pipelines import (
+    MarginPipelineLike,
+    ProbabilisticPipelineLike,
+    ScoringPipelineLike,
+)
 from .predictor import PredictorLike
-from .predictors import ProbabilisticPredictorLike, ScoringPredictorLike
+from .predictors import (
+    MarginPredictorLike,
+    ProbabilisticPredictorLike,
+    ScoringPredictorLike,
+)
 from .scaler import Scaler
 from .scaler_loader import ScalerLoader
 from .scaler_state import ScalerState
@@ -36,6 +44,8 @@ __all__ = [
     "IncrementalScaler",
     "InvertibleScaler",
     "JsonValue",
+    "MarginPipelineLike",
+    "MarginPredictorLike",
     "MaxAbsScalingParameters",
     "MinMaxScalingParameters",
     "NoScalingParameters",

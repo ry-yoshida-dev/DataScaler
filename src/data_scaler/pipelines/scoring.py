@@ -6,6 +6,7 @@ from typing import Protocol
 
 import numpy as np
 from array_type import NumericArray
+from numpy.typing import NDArray
 
 from ..pipeline import PipelineLike
 
@@ -15,7 +16,7 @@ class ScoringPipelineLike[PredictionT: np.generic](PipelineLike[PredictionT], Pr
     Structural type for a scaling pipeline whose estimator has a quality measure.
     """
 
-    def score(self, X: NumericArray, y: NumericArray) -> float:
+    def score(self, X: NumericArray, y: NDArray[np.generic]) -> float:
         """
         Scale features and measure the quality of the predictions.
 
@@ -23,7 +24,7 @@ class ScoringPipelineLike[PredictionT: np.generic](PipelineLike[PredictionT], Pr
         ----------
         X : NumericArray
             The feature matrix.
-        y : NumericArray
+        y : NDArray[np.generic]
             The targets.
 
         Returns

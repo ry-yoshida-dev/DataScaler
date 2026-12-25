@@ -17,7 +17,7 @@ class PredictorLike[PredictionT: np.generic](Protocol):
     prediction types after wrapping.
     """
 
-    def fit(self, X: NumericArray, y: NumericArray | None, /) -> object:
+    def fit(self, X: NumericArray, y: NDArray[np.generic], /) -> object:
         """
         Learn from the scaled features.
 
@@ -25,8 +25,8 @@ class PredictorLike[PredictionT: np.generic](Protocol):
         ----------
         X : NumericArray
             The feature matrix.
-        y : NumericArray | None
-            The targets, if the estimator uses them.
+        y : NDArray[np.generic]
+            The targets, numbers or labels, which some estimators ignore.
 
         Returns
         -------

@@ -6,6 +6,7 @@ from typing import Protocol
 
 import numpy as np
 from array_type import NumericArray
+from numpy.typing import NDArray
 
 from ..predictor import PredictorLike
 
@@ -17,7 +18,7 @@ class ScoringPredictorLike[PredictionT: np.generic](
     Structural type for estimators with a default quality measure.
     """
 
-    def score(self, X: NumericArray, y: NumericArray, /) -> float:
+    def score(self, X: NumericArray, y: NDArray[np.generic], /) -> float:
         """
         Measure the quality of the predictions.
 
@@ -25,7 +26,7 @@ class ScoringPredictorLike[PredictionT: np.generic](
         ----------
         X : NumericArray
             The feature matrix.
-        y : NumericArray
+        y : NDArray[np.generic]
             The targets.
 
         Returns

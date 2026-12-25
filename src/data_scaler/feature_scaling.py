@@ -15,9 +15,17 @@ from .parameters import (
     UnitNormScalingParameters,
 )
 from .pipeline import PipelineLike
-from .pipelines import ProbabilisticPipelineLike, ScoringPipelineLike
+from .pipelines import (
+    MarginPipelineLike,
+    ProbabilisticPipelineLike,
+    ScoringPipelineLike,
+)
 from .predictor import PredictorLike
-from .predictors import ProbabilisticPredictorLike, ScoringPredictorLike
+from .predictors import (
+    MarginPredictorLike,
+    ProbabilisticPredictorLike,
+    ScoringPredictorLike,
+)
 from .scaler import Scaler
 from .scaling_kind import ScalingKind
 
@@ -105,6 +113,11 @@ class FeatureScaling(Enum):
 
     @overload
     def build_pipeline[PredictionT: np.generic](
+        self, estimator: MarginPredictorLike[PredictionT]
+    ) -> MarginPipelineLike[PredictionT]: ...
+
+    @overload
+    def build_pipeline[PredictionT: np.generic](
         self, estimator: ScoringPredictorLike[PredictionT]
     ) -> ScoringPipelineLike[PredictionT]: ...
 
@@ -128,6 +141,7 @@ class FeatureScaling(Enum):
         -------
         PipelineLike[PredictionT]
             A pipeline with a ``scaler`` step and an ``estimator`` step, which also
-            offers ``score`` and ``predict_proba`` when the estimator does.
+            offers ``score``, ``predict_proba``, and ``decision_function`` when
+            the estimator does.
         """
         return self.parameters.build_pipeline(estimator)
