@@ -18,7 +18,7 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@9000dfb88da405c2bff976895afdfff6a76096b4",
+    "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@main",
     "numpy>=2.2",
     "scikit-learn>=1.8",
 ]
