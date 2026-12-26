@@ -4,31 +4,29 @@ import math
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, cast, overload
+from typing import TYPE_CHECKING, ClassVar, cast, overload
 
 import numpy as np
 from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 from sklearn.pipeline import Pipeline
 
-from .parameter_codec import ParameterCodec
-from .parameter_validator import ParameterValidator
-from .pipeline import PipelineLike
-from .pipelines import (
+from .estimators import (
     MarginPipelineLike,
-    ProbabilisticPipelineLike,
-    ScoringPipelineLike,
-)
-from .predictor import PredictorLike
-from .predictors import (
     MarginPredictorLike,
+    PipelineLike,
+    PredictorLike,
+    ProbabilisticPipelineLike,
     ProbabilisticPredictorLike,
+    ScoringPipelineLike,
     ScoringPredictorLike,
+    TransformerLike,
 )
-from .scaling_kind import ScalingKind
-from .scaling_strategy import ScalingStrategy
-from .statistic_spec import StatisticSpec
-from .transformer import TransformerLike
+from .kind import ScalingKind
+from .method import ScalingMethod
+from .persistence import ParameterCodec
+from .statistics import StatisticSpec
 from .types import JsonValue
 
 if TYPE_CHECKING:
@@ -38,10 +36,16 @@ if TYPE_CHECKING:
 @dataclass(frozen=True, kw_only=True)
 class ScalingParameters(ABC):
     """
-    Base class for the configuration of a scaling strategy.
+    Base class for the configuration of a scaling method.
+
+    Each concrete subclass names its method in the class statement, such as
+    ``class StandardScalingParameters(ScalingParameters, method=ScalingMethod.STANDARD)``,
+    which registers it so that the parameter type of a method can be looked up.
 
     Attributes
     ----------
+    method : ScalingMethod
+        The method these parameters configure.
     is_nan_allowed : bool
         Whether NaN marks missing values, which are ignored while learning and
         stay NaN in the output. When False, NaN raises ValueError.
@@ -51,13 +55,42 @@ class ScalingParameters(ABC):
     TypeError
         If a field does not have its annotated type.
     ValueError
-        If a value is out of range for this strategy.
+        If a value is out of range for this method.
+    OverflowError
+        If an integer in a real-valued field is too large for a float.
     """
+
+    method: ClassVar[ScalingMethod]
+    _types: ClassVar[dict[ScalingMethod, type[ScalingParameters]]] = {}
 
     is_nan_allowed: bool = False
 
+    def __init_subclass__(cls, *, method: ScalingMethod) -> None:
+        super().__init_subclass__()
+        if method in ScalingParameters._types:
+            raise TypeError(f"{method.value} already has parameters")
+        cls.method = method
+        ScalingParameters._types[method] = cls
+
+    @staticmethod
+    def type_of(method: ScalingMethod) -> type[ScalingParameters]:
+        """
+        Get the parameter type of a method.
+
+        Parameters
+        ----------
+        method : ScalingMethod
+            The method.
+
+        Returns
+        -------
+        type[ScalingParameters]
+            The registered parameter type.
+        """
+        return ScalingParameters._types[method]
+
     def __post_init__(self) -> None:
-        ParameterValidator.require_valid_fields(self)
+        ParameterValidator.require_booleans(is_nan_allowed=self.is_nan_allowed)
         self._validate_values()
 
     def encode(self) -> dict[str, JsonValue]:
@@ -73,21 +106,9 @@ class ScalingParameters(ABC):
 
     @property
     @abstractmethod
-    def strategy(self) -> ScalingStrategy:
-        """
-        Get the identifier of this strategy.
-
-        Returns
-        -------
-        ScalingStrategy
-            The strategy.
-        """
-
-    @property
-    @abstractmethod
     def kind(self) -> ScalingKind:
         """
-        Get what this strategy does to the values.
+        Get what this method does to the values.
 
         Returns
         -------
@@ -124,7 +145,7 @@ class ScalingParameters(ABC):
         self, statistics: Mapping[str, NDArray[np.generic]]
     ) -> None:
         """
-        Check what this strategy requires of its fitted statistics together.
+        Check what this method requires of its fitted statistics together.
 
         Nothing is required by default.
 
@@ -136,13 +157,13 @@ class ScalingParameters(ABC):
         Raises
         ------
         ValueError
-            If the statistics cannot come from fitting this strategy.
+            If the statistics cannot come from fitting this method.
         """
         _ = statistics
 
     def validate_output(self, X: NumericArray, output: FloatArray) -> None:
         """
-        Check what this strategy requires of its scaled features.
+        Check what this method requires of its scaled features.
 
         Nothing is required by default.
 
@@ -225,7 +246,7 @@ class ScalingParameters(ABC):
         )
 
     def _validate_values(self) -> None:
-        """Check field values, whose types are already checked."""
+        """Check the fields that this method adds."""
         return None
 
     @staticmethod

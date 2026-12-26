@@ -6,10 +6,10 @@ import numpy as np
 from array_type import NumericArray
 from numpy.typing import NDArray
 
+from ..configuration import ScalingConfigurationLike
+from ..estimators import IncrementalTransformerLike
 from ..feature_validator import FeatureValidator
-from ..scaling_configuration import ScalingConfigurationLike
-from ..statistic_shape import StatisticShape
-from ..transformers import IncrementalTransformerLike
+from ..statistics import StatisticShape
 from .invertible import InvertibleScaler
 
 

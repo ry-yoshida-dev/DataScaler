@@ -1,0 +1,7 @@
+method: quantile
+parameters:
+  is_nan_allowed: false
+  n_quantiles: 1000
+  output_distribution: uniform
+  subsample: 10000
+  random_state: 0

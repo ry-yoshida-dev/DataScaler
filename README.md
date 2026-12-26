@@ -4,7 +4,7 @@
 
 DataScaler (`data_scaler`) puts features on a comparable scale. It builds on scikit-learn and adds what production use needs: configurations validated at construction, strict input checks, capabilities visible to the type checker, and saved scalers that need no pickle.
 
-| Strategy | Parameters | Effect | Inverse | Batches |
+| Method | Parameters | Effect | Inverse | Batches |
 | --- | --- | --- | --- | --- |
 | None | `NoScalingParameters` | Features stay as they are. | Yes | |
 | Standard | `StandardScalingParameters` | Zero mean and unit variance per feature. | Yes | Yes |
@@ -28,18 +28,38 @@ Fit on training samples only, then apply to anything else:
 ```python
 from data_scaler import RobustScalingParameters
 
-scaler = RobustScalingParameters(quantile_range=(10.0, 90.0)).build_scaler()
+scaler = RobustScalingParameters(
+    lower_percentile=10.0, upper_percentile=90.0
+).build_scaler()
 X_train_scaled = scaler.fit_transform(X_train)
 X_test_scaled = scaler.transform(X_test)
 X_test_restored = scaler.inverse_transform(X_test_scaled)
 ```
 
-`FeatureScaling` is a shorthand for the common strategies with default parameters:
+`FeatureScaling` is a shorthand for the common methods with default parameters:
 
 ```python
 from data_scaler import FeatureScaling
 
 scaler = FeatureScaling.STANDARD.build_scaler()
+```
+
+Build a method and its parameters from a Hydra config section; [presets](src/data_scaler/config/README.md) hold every parameter at its default:
+
+```yaml
+scaling:
+  method: robust
+  parameters:
+    lower_percentile: 10.0
+    upper_percentile: 90.0
+```
+
+```python
+from dataclass_initializer import DataclassInitializer
+
+from data_scaler import ScalingMethodConfig
+
+scaler = DataclassInitializer.build(ScalingMethodConfig, cfg.scaling).build_scaler()
 ```
 
 Learn from data too large for memory:

@@ -1,0 +1,6 @@
+method: min_max
+parameters:
+  is_nan_allowed: false
+  minimum: 0.0
+  maximum: 1.0
+  is_clipped: false

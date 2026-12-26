@@ -1,0 +1,5 @@
+method: power
+parameters:
+  is_nan_allowed: false
+  transformation: yeo-johnson
+  is_standardized: true

@@ -1,0 +1,3 @@
+method: none
+parameters:
+  is_nan_allowed: false

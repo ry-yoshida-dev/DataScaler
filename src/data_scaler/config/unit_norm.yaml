@@ -1,0 +1,4 @@
+method: unit_norm
+parameters:
+  is_nan_allowed: false
+  norm: l2
