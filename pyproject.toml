@@ -68,7 +68,7 @@ target-version = "py312"
 extend-exclude = ["stubs"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "D"]
+select = ["E", "F", "W", "I", "UP", "B", "D", "ANN", "ISC001", "ISC002", "PGH003"]
 # Only public classes, methods, and functions need docstrings, and multi-line ones are the local style.
 ignore = ["E501", "D100", "D104", "D105", "D200"]
 
