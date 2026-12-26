@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T12:11:06.450858Z"
+exclude-newer = "2026-12-19T12:45:21.58185Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -124,7 +124,7 @@ wheels = [
 
 [[package]]
 name = "data-scaler"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
