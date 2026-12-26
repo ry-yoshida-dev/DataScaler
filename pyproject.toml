@@ -18,10 +18,10 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@9000dfb88da405c2bff976895afdfff6a76096b4",
-    "dataclass-initializer @ git+https://github.com/ry-yoshida-dev/DataclassInitializer.git@2d80f056935ae545f61230bdefd7dbf47382bf65",
+    "array-type>=0.1.0",
+    "dataclass-initializer>=0.2.0",
     "numpy>=2.2",
-    "parameter-validator @ git+https://github.com/ry-yoshida-dev/ParameterValidator.git@21143f0b95d4d01dd8096bd77833de6ef384c52d",
+    "parameter-validator>=0.1.0",
     "scikit-learn>=1.8",
 ]
 
@@ -53,7 +53,7 @@ filterwarnings = ["error"]
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
-    "dictconfig-handler @ git+https://github.com/ry-yoshida-dev/DictConfigHandler.git@96b0b584648362812e3e9eb847f93c3fbbb1a67f",
+    "dictconfig-handler>=0.2.0",
     "hypothesis>=6.170.13",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
@@ -62,6 +62,18 @@ dev = [
 
 [tool.uv]
 exclude-newer = "7 days"
+exclude-newer-package = {array-type = false, dataclass-initializer = false, dictconfig-handler = false, parameter-validator = false}
+
+[[tool.uv.index]]
+name = "ry-yoshida-dev"
+url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+explicit = true
+
+[tool.uv.sources]
+array-type = {index = "ry-yoshida-dev"}
+dataclass-initializer = {index = "ry-yoshida-dev"}
+dictconfig-handler = {index = "ry-yoshida-dev"}
+parameter-validator = {index = "ry-yoshida-dev"}
 
 [tool.ruff]
 target-version = "py312"
