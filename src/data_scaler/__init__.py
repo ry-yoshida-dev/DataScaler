@@ -2,6 +2,8 @@ from array_type import FloatArray, NumericArray
 
 from .configuration import ScalingConfigurationLike
 from .estimators import (
+    MarginPipelineLike,
+    MarginPredictorLike,
     PipelineLike,
     PredictorLike,
     ProbabilisticPipelineLike,
@@ -41,6 +43,8 @@ __all__ = [
     "IncrementalScaler",
     "InvertibleScaler",
     "JsonValue",
+    "MarginPipelineLike",
+    "MarginPredictorLike",
     "MaxAbsScalingParameters",
     "MinMaxScalingParameters",
     "NoScalingParameters",

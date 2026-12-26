@@ -30,7 +30,7 @@ class PipelineLike[PredictionT: np.generic](Protocol):
         """
         ...
 
-    def fit(self, X: NumericArray, y: NumericArray | None = None) -> Self:
+    def fit(self, X: NumericArray, y: NDArray[np.generic] | None = None) -> Self:
         """
         Fit the scaling and the estimator.
 
@@ -38,8 +38,9 @@ class PipelineLike[PredictionT: np.generic](Protocol):
         ----------
         X : NumericArray
             The feature matrix.
-        y : NumericArray | None
-            The targets, if the estimator uses them.
+        y : NDArray[np.generic] | None
+            The targets, numbers or labels; None only for an estimator that
+            needs none.
 
         Returns
         -------

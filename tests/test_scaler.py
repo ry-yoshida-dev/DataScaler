@@ -17,7 +17,7 @@ from sklearn import config_context
 from sklearn.base import clone
 from sklearn.ensemble import IsolationForest
 from sklearn.exceptions import NotFittedError
-from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.linear_model import LogisticRegression, Ridge, RidgeClassifier
 
 from data_scaler import (
     FeatureScaling,
@@ -25,6 +25,7 @@ from data_scaler import (
     IncrementalScaler,
     InvertibleScaler,
     JsonValue,
+    MarginPipelineLike,
     MaxAbsScalingParameters,
     MinMaxScalingParameters,
     Norm,
@@ -1008,6 +1009,16 @@ class TestScikitLearnInterop(unittest.TestCase):
                     Ridge()
                 ).fit(X, X[:, 0])
                 self.assertGreater(regressor.score(X, X[:, 0]), 0.5)
+
+    def test_pipelines_offer_margins_for_text_labels(self) -> None:
+        labels: NDArray[np.str_] = np.where(X[:, 0] > np.median(X[:, 0]), "high", "low")
+        for parameters in (StandardScalingParameters(), FeatureScaling.MIN_MAX):
+            with self.subTest(parameters=parameters):
+                classifier: MarginPipelineLike[np.int64 | np.str_] = (
+                    parameters.build_pipeline(RidgeClassifier()).fit(X, labels)
+                )
+                self.assertEqual(classifier.decision_function(X).shape, (X.shape[0],))
+                self.assertGreater(classifier.score(X, labels), 0.5)
 
     def test_shorthand_builds_the_same_steps(self) -> None:
         pipeline: PipelineLike[np.integer] = FeatureScaling.ROBUST.build_pipeline(

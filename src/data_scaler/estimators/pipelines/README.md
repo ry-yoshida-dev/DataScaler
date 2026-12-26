@@ -9,4 +9,5 @@ Structural types of scaling pipelines that extend [`PipelineLike`](../pipeline.p
 | Component | Description |
 |-----------|-------------|
 | [scoring.py](./scoring.py) | `ScoringPipelineLike`, which adds `score`. |
+| [margin.py](./margin.py) | `MarginPipelineLike`, which adds `decision_function`. |
 | [probabilistic.py](./probabilistic.py) | `ProbabilisticPipelineLike`, which adds `predict_proba`. |

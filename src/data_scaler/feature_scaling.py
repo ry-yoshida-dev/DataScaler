@@ -6,6 +6,8 @@ from typing import overload
 import numpy as np
 
 from .estimators import (
+    MarginPipelineLike,
+    MarginPredictorLike,
     PipelineLike,
     PredictorLike,
     ProbabilisticPipelineLike,
@@ -109,6 +111,11 @@ class FeatureScaling(Enum):
 
     @overload
     def build_pipeline[PredictionT: np.generic](
+        self, estimator: MarginPredictorLike[PredictionT]
+    ) -> MarginPipelineLike[PredictionT]: ...
+
+    @overload
+    def build_pipeline[PredictionT: np.generic](
         self, estimator: ScoringPredictorLike[PredictionT]
     ) -> ScoringPipelineLike[PredictionT]: ...
 
@@ -132,6 +139,7 @@ class FeatureScaling(Enum):
         -------
         PipelineLike[PredictionT]
             A pipeline with a ``scaler`` step and an ``estimator`` step, which also
-            offers ``score`` and ``predict_proba`` when the estimator does.
+            offers ``score``, ``predict_proba``, and ``decision_function`` when
+            the estimator does.
         """
         return self.parameters.build_pipeline(estimator)

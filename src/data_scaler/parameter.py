@@ -13,6 +13,8 @@ from parameter_validator import ParameterValidator
 from sklearn.pipeline import Pipeline
 
 from .estimators import (
+    MarginPipelineLike,
+    MarginPredictorLike,
     PipelineLike,
     PredictorLike,
     ProbabilisticPipelineLike,
@@ -208,6 +210,11 @@ class ScalingParameters(ABC):
 
     @overload
     def build_pipeline[PredictionT: np.generic](
+        self, estimator: MarginPredictorLike[PredictionT]
+    ) -> MarginPipelineLike[PredictionT]: ...
+
+    @overload
+    def build_pipeline[PredictionT: np.generic](
         self, estimator: ScoringPredictorLike[PredictionT]
     ) -> ScoringPipelineLike[PredictionT]: ...
 
@@ -231,7 +238,8 @@ class ScalingParameters(ABC):
         -------
         PipelineLike[PredictionT]
             A pipeline with a ``scaler`` step and an ``estimator`` step, which also
-            offers ``score`` and ``predict_proba`` when the estimator does.
+            offers ``score``, ``predict_proba``, and ``decision_function`` when
+            the estimator does.
         """
         return Pipeline(
             [("scaler", self.build_transformer()), ("estimator", estimator)]
