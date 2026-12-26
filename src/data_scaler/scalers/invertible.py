@@ -2,16 +2,16 @@ from __future__ import annotations
 
 from array_type import FloatArray, NumericArray
 
+from ..configuration import ScalingConfigurationLike
+from ..estimators import InvertibleTransformerLike
 from ..scaler import Scaler
-from ..scaling_configuration import ScalingConfigurationLike
-from ..transformers import InvertibleTransformerLike
 
 
 class InvertibleScaler(Scaler):
     """
     Scaler whose transformation can be undone.
 
-    Strategies that discard information offer no inverse, which the type checker
+    Methods that discard information offer no inverse, which the type checker
     rejects instead of a failure at runtime.
 
     Parameters

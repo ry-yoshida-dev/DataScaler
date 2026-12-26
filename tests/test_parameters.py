@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import unittest
 from collections.abc import Callable
 from dataclasses import fields
@@ -16,10 +17,11 @@ from data_scaler import (
     Norm,
     NoScalingParameters,
     OutputDistribution,
-    PowerMethod,
     PowerScalingParameters,
+    PowerTransformation,
     QuantileScalingParameters,
     RobustScalingParameters,
+    ScalingMethod,
     ScalingParameters,
     StandardScalingParameters,
     UnitNormScalingParameters,
@@ -31,22 +33,24 @@ ALL_METHODS: tuple[ScalingParameters, ...] = (
     NoScalingParameters(),
     StandardScalingParameters(),
     StandardScalingParameters(is_centered=False),
-    MinMaxScalingParameters(feature_range=(-1.0, 1.0)),
+    MinMaxScalingParameters(minimum=-1.0, maximum=1.0),
     MaxAbsScalingParameters(),
-    RobustScalingParameters(quantile_range=(10.0, 90.0)),
+    RobustScalingParameters(lower_percentile=10.0, upper_percentile=90.0),
     UnitNormScalingParameters(norm=Norm.L1),
     QuantileScalingParameters(
         n_quantiles=50, output_distribution=OutputDistribution.NORMAL
     ),
     PowerScalingParameters(),
-    PowerScalingParameters(method=PowerMethod.BOX_COX, is_standardized=False),
+    PowerScalingParameters(
+        transformation=PowerTransformation.BOX_COX, is_standardized=False
+    ),
 )
 
 
 class TestEffects(unittest.TestCase):
     def test_min_max_range_and_clipping(self) -> None:
         scaled: FloatArray = (
-            MinMaxScalingParameters(feature_range=(-1.0, 1.0))
+            MinMaxScalingParameters(minimum=-1.0, maximum=1.0)
             .build_scaler()
             .fit_transform(SKEWED)
         )
@@ -115,15 +119,15 @@ class TestParameterValidation(unittest.TestCase):
 
     def test_rejects_invalid_ranges(self) -> None:
         with self.assertRaises(ValueError):
-            _ = MinMaxScalingParameters(feature_range=(1.0, 0.0))
+            _ = MinMaxScalingParameters(minimum=1.0, maximum=0.0)
         with self.assertRaises(ValueError):
-            _ = MinMaxScalingParameters(feature_range=(float("nan"), 1.0))
+            _ = MinMaxScalingParameters(minimum=float("nan"))
         with self.assertRaises(ValueError):
-            _ = MinMaxScalingParameters(feature_range=(0.0, float("inf")))
+            _ = MinMaxScalingParameters(maximum=float("inf"))
         with self.assertRaises(ValueError):
-            _ = RobustScalingParameters(quantile_range=(75.0, 25.0))
+            _ = RobustScalingParameters(lower_percentile=75.0, upper_percentile=25.0)
         with self.assertRaises(ValueError):
-            _ = RobustScalingParameters(quantile_range=(-1.0, 50.0))
+            _ = RobustScalingParameters(lower_percentile=-1.0, upper_percentile=50.0)
 
     def test_rejects_invalid_quantile_counts(self) -> None:
         with self.assertRaises(ValueError):
@@ -132,10 +136,6 @@ class TestParameterValidation(unittest.TestCase):
             _ = QuantileScalingParameters(n_quantiles=100, subsample=10)
         with self.assertRaises(TypeError):
             _ = QuantileScalingParameters(n_quantiles=cast(int, 1.5))
-        with self.assertRaises(TypeError):
-            _ = QuantileScalingParameters(
-                n_quantiles=cast(int, cast(object, np.int64(50)))
-            )
         with self.assertRaises(ValueError):
             _ = QuantileScalingParameters(random_state=-1)
         with self.assertRaises(ValueError):
@@ -150,26 +150,16 @@ class TestParameterValidation(unittest.TestCase):
                 is_nan_allowed=cast(bool, cast(object, 1))
             ),
             lambda: PowerScalingParameters(
-                method=cast(PowerMethod, cast(object, "box-cox"))
+                transformation=cast(PowerTransformation, cast(object, "box-cox"))
             ),
             lambda: UnitNormScalingParameters(norm=cast(Norm, cast(object, "l1"))),
-            lambda: MinMaxScalingParameters(
-                feature_range=cast(tuple[float, float], cast(object, [0.0, 1.0]))
-            ),
-            lambda: MinMaxScalingParameters(
-                feature_range=cast(tuple[float, float], cast(object, (0.0, 1.0, 2.0)))
-            ),
-            lambda: MinMaxScalingParameters(
-                feature_range=cast(tuple[float, float], cast(object, (False, True)))
+            lambda: MinMaxScalingParameters(maximum=cast(float, cast(object, "1"))),
+            lambda: MinMaxScalingParameters(minimum=cast(float, cast(object, False))),
+            lambda: RobustScalingParameters(
+                lower_percentile=cast(float, cast(object, "a"))
             ),
             lambda: RobustScalingParameters(
-                quantile_range=cast(tuple[float, float], cast(object, ("a", "b")))
-            ),
-            lambda: MinMaxScalingParameters(
-                feature_range=(
-                    0.0,
-                    cast(float, cast(object, np.float32(1.0))),
-                )
+                upper_percentile=cast(float, cast(object, [75.0]))
             ),
         ]
         for index, build in enumerate(builders):
@@ -177,16 +167,54 @@ class TestParameterValidation(unittest.TestCase):
                 _ = build()
 
     def test_rejects_numbers_too_large_for_a_float(self) -> None:
+        with self.assertRaises(OverflowError):
+            _ = MinMaxScalingParameters(minimum=10**400, maximum=10**401)
+        with self.assertRaises(OverflowError):
+            _ = RobustScalingParameters(upper_percentile=10**400)
         with self.assertRaises(ValueError):
-            _ = MinMaxScalingParameters(feature_range=(10**400, 10**401))
-        with self.assertRaises(ValueError):
-            _ = MinMaxScalingParameters(feature_range=(0.0, float("inf")))
+            _ = MinMaxScalingParameters(maximum=float("inf"))
 
     def test_accepts_integers_in_float_fields(self) -> None:
-        self.assertEqual(
-            MinMaxScalingParameters(feature_range=(0, 2)).feature_range, (0, 2)
+        parameters = MinMaxScalingParameters(minimum=0, maximum=2)
+        self.assertEqual((parameters.minimum, parameters.maximum), (0, 2))
+
+    def test_numpy_scalars_encode_as_json_values(self) -> None:
+        parameters = QuantileScalingParameters(
+            n_quantiles=cast(int, cast(object, np.int64(50))),
+            random_state=cast(int, cast(object, np.uint32(7))),
+            is_nan_allowed=cast(bool, cast(object, np.True_)),
         )
+        encoded = parameters.encode()
+        self.assertEqual(json.loads(json.dumps(encoded)), encoded)
+        self.assertIs(type(encoded["n_quantiles"]), int)
+        self.assertIs(type(encoded["is_nan_allowed"]), bool)
+        min_max = MinMaxScalingParameters(
+            maximum=cast(float, cast(object, np.float32(2.0)))
+        )
+        self.assertIs(type(min_max.encode()["maximum"]), float)
+
+    def test_every_field_is_checked_at_construction(self) -> None:
+        # A field added without a runtime check fails here.
+        for parameters in ALL_METHODS:
+            for field in fields(parameters):
+                with (
+                    self.subTest(type=type(parameters).__name__, field=field.name),
+                    self.assertRaises(TypeError),
+                ):
+                    build = cast(Callable[..., object], type(parameters))
+                    _ = build(**{field.name: "invalid"})
 
     def test_unit_norm_rejects_missing_values(self) -> None:
         with self.assertRaises(ValueError):
             _ = UnitNormScalingParameters(is_nan_allowed=True)
+
+
+class TestRegistry(unittest.TestCase):
+    def test_every_method_has_its_parameter_type(self) -> None:
+        for method in ScalingMethod:
+            with self.subTest(method=method):
+                self.assertIs(ScalingParameters.type_of(method)().method, method)
+
+    def test_rejects_a_second_parameter_type_for_a_method(self) -> None:
+        with self.assertRaises(TypeError):
+            _ = type("Duplicate", (NoScalingParameters,), {}, method=ScalingMethod.NONE)

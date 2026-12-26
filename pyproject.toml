@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "data-scaler"
-version = "0.0.1"
+version = "0.1.0"
 authors = [
   { name = "Ryuto Yoshida" },
 ]
-description = "Feature scaling and normalization strategies with strict checks and pickle-free persistence, built on scikit-learn."
+description = "Feature scaling and normalization methods with strict checks and pickle-free persistence, built on scikit-learn."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -18,14 +18,19 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@main",
+    "array-type>=0.1.0",
+    "dataclass-initializer>=0.2.0",
     "numpy>=2.2",
+    "parameter-validator>=0.1.0",
     "scikit-learn>=1.8",
 ]
 
 [project.urls]
 Homepage = "https://github.com/ry-yoshida-dev/DataScaler"
 "Bug Tracker" = "https://github.com/ry-yoshida-dev/DataScaler/issues"
+
+[tool.setuptools.package-data]
+data_scaler = ["config/*.yaml"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -48,6 +53,7 @@ filterwarnings = ["error"]
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
+    "dictconfig-handler>=0.2.0",
     "hypothesis>=6.170.13",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
@@ -56,13 +62,24 @@ dev = [
 
 [tool.uv]
 exclude-newer = "7 days"
+exclude-newer-package = {array-type = false, dataclass-initializer = false, dictconfig-handler = false, parameter-validator = false}
+
+[[tool.uv.index]]
+name = "ry-yoshida-dev"
+url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+
+[tool.uv.sources]
+array-type = {index = "ry-yoshida-dev"}
+dataclass-initializer = {index = "ry-yoshida-dev"}
+dictconfig-handler = {index = "ry-yoshida-dev"}
+parameter-validator = {index = "ry-yoshida-dev"}
 
 [tool.ruff]
 target-version = "py312"
 extend-exclude = ["stubs"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "D"]
+select = ["E", "F", "W", "I", "UP", "B", "D", "ANN", "ISC001", "ISC002", "PGH003"]
 # Only public classes, methods, and functions need docstrings, and multi-line ones are the local style.
 ignore = ["E501", "D100", "D104", "D105", "D200"]
 
