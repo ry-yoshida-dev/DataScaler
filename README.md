@@ -4,7 +4,7 @@
 
 DataScaler (`data_scaler`) puts features on a comparable scale. It builds on scikit-learn and adds what production use needs: configurations validated at construction, strict input checks, capabilities visible to the type checker, and saved scalers that need no pickle.
 
-| Strategy | Parameters | Effect | Inverse | Batches |
+| Method | Parameters | Effect | Inverse | Batches |
 | --- | --- | --- | --- | --- |
 | None | `NoScalingParameters` | Features stay as they are. | Yes | |
 | Standard | `StandardScalingParameters` | Zero mean and unit variance per feature. | Yes | Yes |
@@ -36,7 +36,7 @@ X_test_scaled = scaler.transform(X_test)
 X_test_restored = scaler.inverse_transform(X_test_scaled)
 ```
 
-`FeatureScaling` is a shorthand for the common strategies with default parameters:
+`FeatureScaling` is a shorthand for the common methods with default parameters:
 
 ```python
 from data_scaler import FeatureScaling

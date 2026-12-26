@@ -19,8 +19,8 @@ from data_scaler import (
     MinMaxScalingParameters,
     Norm,
     NoScalingParameters,
-    PowerMethod,
     PowerScalingParameters,
+    PowerTransformation,
     QuantileScalingParameters,
     RobustScalingParameters,
     Scaler,
@@ -47,7 +47,9 @@ CONFIGURATIONS: tuple[ScalingParameters, ...] = (
     UnitNormScalingParameters(norm=Norm.MAX),
     QuantileScalingParameters(n_quantiles=10),
     PowerScalingParameters(),
-    PowerScalingParameters(method=PowerMethod.BOX_COX, is_standardized=False),
+    PowerScalingParameters(
+        transformation=PowerTransformation.BOX_COX, is_standardized=False
+    ),
 )
 PROFILE = settings(max_examples=150, deadline=None, derandomize=True, database=None)
 
@@ -59,7 +61,7 @@ def feature_matrices() -> st.SearchStrategy[NDArray[np.float64]]:
     Returns
     -------
     st.SearchStrategy[NDArray[np.float64]]
-        The strategy.
+        The search strategy.
     """
     return hypothesis_numpy.arrays(
         np.float64,

@@ -5,8 +5,16 @@ from typing import overload
 
 import numpy as np
 
-from .parameter import ScalingParameters
-from .parameters import (
+from .estimators import (
+    PipelineLike,
+    PredictorLike,
+    ProbabilisticPipelineLike,
+    ProbabilisticPredictorLike,
+    ScoringPipelineLike,
+    ScoringPredictorLike,
+)
+from .kind import ScalingKind
+from .methods import (
     MaxAbsScalingParameters,
     MinMaxScalingParameters,
     NoScalingParameters,
@@ -14,19 +22,15 @@ from .parameters import (
     StandardScalingParameters,
     UnitNormScalingParameters,
 )
-from .pipeline import PipelineLike
-from .pipelines import ProbabilisticPipelineLike, ScoringPipelineLike
-from .predictor import PredictorLike
-from .predictors import ProbabilisticPredictorLike, ScoringPredictorLike
+from .parameter import ScalingParameters
 from .scaler import Scaler
-from .scaling_kind import ScalingKind
 
 
 class FeatureScaling(Enum):
     """
-    Shorthand for the common scaling strategies with their default parameters.
+    Shorthand for the common scaling methods with their default parameters.
 
-    Use a parameter class from ``data_scaler`` directly to configure a strategy.
+    Use a parameter class from ``data_scaler`` directly to configure a method.
 
     Attributes
     ----------
@@ -54,7 +58,7 @@ class FeatureScaling(Enum):
     @property
     def parameters(self) -> ScalingParameters:
         """
-        Get the default parameters of this strategy.
+        Get the default parameters of this method.
 
         Returns
         -------
@@ -78,7 +82,7 @@ class FeatureScaling(Enum):
     @property
     def kind(self) -> ScalingKind:
         """
-        Get what this strategy does to the values.
+        Get what this method does to the values.
 
         Returns
         -------

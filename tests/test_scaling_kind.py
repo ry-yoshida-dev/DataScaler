@@ -11,8 +11,8 @@ from data_scaler import (
     MinMaxScalingParameters,
     Norm,
     OutputDistribution,
-    PowerMethod,
     PowerScalingParameters,
+    PowerTransformation,
     QuantileScalingParameters,
     RobustScalingParameters,
     Scaler,
@@ -48,7 +48,10 @@ CASES: list[tuple[FeatureScaling | ScalingParameters, ScalingKind]] = [
     ),
     (PowerScalingParameters(), ScalingKind.MONOTONIC),
     (PowerScalingParameters(is_standardized=False), ScalingKind.MONOTONIC),
-    (PowerScalingParameters(method=PowerMethod.BOX_COX), ScalingKind.MONOTONIC),
+    (
+        PowerScalingParameters(transformation=PowerTransformation.BOX_COX),
+        ScalingKind.MONOTONIC,
+    ),
     (StandardScalingParameters(is_centered=False), ScalingKind.PROPORTIONAL),
     (StandardScalingParameters(is_scaled=False), ScalingKind.AFFINE),
     (
@@ -66,20 +69,20 @@ CASES: list[tuple[FeatureScaling | ScalingParameters, ScalingKind]] = [
 
 class TestScalingKind(unittest.TestCase):
     def test_kind_follows_the_configuration(self) -> None:
-        for strategy, kind in CASES:
-            with self.subTest(strategy=strategy):
-                self.assertIs(strategy.kind, kind)
+        for method, kind in CASES:
+            with self.subTest(method=method):
+                self.assertIs(method.kind, kind)
 
     def test_kind_is_the_strictest_description_of_the_transformation(self) -> None:
-        for strategy, _ in CASES:
-            with self.subTest(strategy=strategy):
-                scaler: Scaler = strategy.build_scaler()
+        for method, _ in CASES:
+            with self.subTest(method=method):
+                scaler: Scaler = method.build_scaler()
                 scaler.fit(TRAINING)
                 scaled: FloatArray = scaler.transform(PROBE)
                 for feature in range(N_FEATURES):
                     self.assertIs(
                         self._observe_kind(PROBE[:, feature], scaled[:, feature]),
-                        strategy.kind,
+                        method.kind,
                     )
 
     @staticmethod

@@ -11,17 +11,17 @@ from numpy.typing import NDArray
 from sklearn.exceptions import NotFittedError
 from sklearn.pipeline import Pipeline
 
+from .configuration import ScalingConfigurationLike
+from .estimators import TransformerLike
 from .feature_validator import FeatureValidator
-from .scaler_state import ScalerState
-from .scaling_configuration import ScalingConfigurationLike
-from .transformer import TransformerLike
+from .persistence import ScalerState
 
 PACKAGE_DIRECTORY: Final[str] = str(Path(__file__).parent)
 
 
 class Scaler:
     """
-    Applies a scaling strategy with strict input checks.
+    Applies a scaling method with strict input checks.
 
     Inputs are never modified. Unlike the wrapped transformer, a scaler rejects a
     changed number of features with a clear error and can be saved without pickle.
@@ -93,7 +93,7 @@ class Scaler:
         TypeError
             If the features are not a numeric NumPy array.
         ValueError
-            If the features are not a valid matrix for this strategy, a feature has
+            If the features are not a valid matrix for this method, a feature has
             no observed value, or a statistic comes out impossible, such as by
             overflowing.
         """
@@ -149,7 +149,7 @@ class Scaler:
         TypeError
             If the features are not a numeric NumPy array.
         ValueError
-            If the features are not a valid matrix for this strategy, a feature has
+            If the features are not a valid matrix for this method, a feature has
             no observed value, a statistic comes out impossible, or the result cannot
             be represented.
         """
@@ -176,7 +176,7 @@ class Scaler:
             path for path in self._parameters.state_attributes if path not in arrays
         ]
         return ScalerState(
-            strategy=self._parameters.strategy,
+            method=self._parameters.method,
             parameters=self._parameters.encode(),
             n_features=n_features,
             arrays=arrays,
@@ -197,7 +197,7 @@ class Scaler:
         ------
         ValueError
             If the state belongs to another configuration, its attributes differ
-            from what this strategy learns, or a statistic has an impossible shape
+            from what this method learns, or a statistic has an impossible shape
             or value.
         """
         self._validate_state(state)
@@ -239,7 +239,7 @@ class Scaler:
             _ = self._transformer.fit(X)
         except ValueError as error:
             raise ValueError(
-                f"Strategy {self._parameters.strategy.name} cannot learn from these features, which may be too large or degenerate: {error}"
+                f"Method {self._parameters.method.name} cannot learn from these features, which may be too large or degenerate: {error}"
             ) from error
         self._record_fitted(X)
 
@@ -289,11 +289,11 @@ class Scaler:
             )
 
     def _validate_state(self, state: ScalerState) -> None:
-        if state.strategy is not self._parameters.strategy or (
+        if state.method is not self._parameters.method or (
             dict(state.parameters) != self._parameters.encode()
         ):
             raise ValueError(
-                f"State of {state.strategy.name} does not match the parameters {self._parameters}"
+                f"State of {state.method.name} does not match the parameters {self._parameters}"
             )
         saved: list[str] = [*state.arrays, *state.empty_attributes]
         if sorted(saved) != sorted(self._parameters.state_attributes):

@@ -32,8 +32,8 @@ from data_scaler import (
     NumericArray,
     OutputDistribution,
     PipelineLike,
-    PowerMethod,
     PowerScalingParameters,
+    PowerTransformation,
     ProbabilisticPipelineLike,
     QuantileScalingParameters,
     RobustScalingParameters,
@@ -41,13 +41,13 @@ from data_scaler import (
     ScalerLoader,
     ScalerState,
     ScalingKind,
+    ScalingMethod,
     ScalingParameters,
-    ScalingStrategy,
     ScoringPipelineLike,
     StandardScalingParameters,
     UnitNormScalingParameters,
 )
-from data_scaler.scaler_state import FORMAT_VERSION
+from data_scaler.persistence.state import FORMAT_VERSION
 
 RANDOM: np.random.Generator = np.random.default_rng(0)
 X: NDArray[np.float64] = RANDOM.lognormal(size=(300, 3))
@@ -68,7 +68,9 @@ ALL_METHODS: tuple[ScalingParameters, ...] = (
         n_quantiles=50, output_distribution=OutputDistribution.NORMAL
     ),
     PowerScalingParameters(),
-    PowerScalingParameters(method=PowerMethod.BOX_COX, is_standardized=False),
+    PowerScalingParameters(
+        transformation=PowerTransformation.BOX_COX, is_standardized=False
+    ),
 )
 
 
@@ -100,7 +102,7 @@ class TestStrictInputs(unittest.TestCase):
             ):
                 scaler.fit(cast(NumericArray, np.zeros((2, 2), dtype=np.bool_)))
 
-    def test_rejects_a_changed_number_of_features_for_every_strategy(self) -> None:
+    def test_rejects_a_changed_number_of_features_for_every_method(self) -> None:
         for parameters in ALL_METHODS:
             with self.subTest(parameters=parameters):
                 scaler: Scaler = parameters.build_scaler()
@@ -118,7 +120,7 @@ class TestStrictInputs(unittest.TestCase):
 
     def test_failed_learning_leaves_the_scaler_unfitted(self) -> None:
         scaler: Scaler = PowerScalingParameters(
-            method=PowerMethod.BOX_COX
+            transformation=PowerTransformation.BOX_COX
         ).build_scaler()
         scaler.fit(X)
         with self.assertRaises(ValueError):
@@ -155,11 +157,13 @@ class TestStrictInputs(unittest.TestCase):
             with self.subTest(parameters=parameters), self.assertRaises(TypeError):
                 parameters.build_scaler().fit(masked)
 
-    def test_learning_errors_name_the_strategy(self) -> None:
+    def test_learning_errors_name_the_method(self) -> None:
         with self.assertRaisesRegex(
             ValueError, "POWER cannot learn.*strictly positive"
         ):
-            PowerScalingParameters(method=PowerMethod.BOX_COX).build_scaler().fit(-X)
+            PowerScalingParameters(
+                transformation=PowerTransformation.BOX_COX
+            ).build_scaler().fit(-X)
 
     def test_rejects_what_is_not_an_array(self) -> None:
         for features in ([[1.0, 2.0]], ((1.0, 2.0),), 1.0, None):
@@ -209,7 +213,7 @@ class TestMissingValues(unittest.TestCase):
         self.assertTrue(np.isnan(scaled.item(1, 0)))
         np.testing.assert_allclose(scaled[[0, 2], 0], [-1.0, 1.0])
 
-    def test_all_strategies_that_support_nan(self) -> None:
+    def test_all_methods_that_support_nan(self) -> None:
         data: NDArray[np.float64] = X.copy()
         data[0, 0] = np.nan
         for parameters in (
@@ -455,7 +459,7 @@ class TestPersistence(unittest.TestCase):
         arrays: dict[str, NDArray[np.generic]] = dict(state.arrays)
         valid: dict[str, JsonValue] = {
             "format_version": FORMAT_VERSION,
-            "strategy": state.strategy.value,
+            "method": state.method.value,
             "parameters": dict(state.parameters),
             "n_features": state.n_features,
             "scikit_learn_version": state.scikit_learn_version,
@@ -464,7 +468,7 @@ class TestPersistence(unittest.TestCase):
         cases: list[tuple[JsonValue, dict[str, NDArray[np.generic]]]] = [
             ([1], arrays),
             ({key: valid[key] for key in valid if key != "format_version"}, arrays),
-            ({key: valid[key] for key in valid if key != "strategy"}, arrays),
+            ({key: valid[key] for key in valid if key != "method"}, arrays),
             ({key: valid[key] for key in valid if key != "n_features"}, arrays),
             ({**valid, "n_features": "3"}, arrays),
             ({**valid, "n_features": 0}, arrays),
@@ -472,8 +476,8 @@ class TestPersistence(unittest.TestCase):
             ({**valid, "empty_attributes": [1]}, arrays),
             ({**valid, "parameters": {"unknown": 1}}, arrays),
             ({**valid, "parameters": {"is_centered": "yes"}}, arrays),
-            ({**valid, "strategy": "unknown"}, arrays),
-            ({**valid, "strategy": ["standard"]}, arrays),
+            ({**valid, "method": "unknown"}, arrays),
+            ({**valid, "method": ["standard"]}, arrays),
             ({**valid, "scikit_learn_version": 1}, arrays),
             (valid, {}),
             (valid, {name: arrays[name] for name in arrays if name != "scale_"}),
@@ -497,8 +501,8 @@ class TestPersistence(unittest.TestCase):
                         )
                     _ = ScalerLoader.load(path)
 
-    def test_every_strategy_can_be_loaded_with_its_kind(self) -> None:
-        strategies: set[ScalingStrategy] = set()
+    def test_every_method_can_be_loaded_with_its_kind(self) -> None:
+        methods: set[ScalingMethod] = set()
         for parameters in ALL_METHODS:
             with (
                 self.subTest(parameters=parameters),
@@ -510,8 +514,8 @@ class TestPersistence(unittest.TestCase):
                 scaler.save(path)
                 kind: ScalingKind = ScalerLoader.load(path).parameters.kind
                 self.assertIs(kind, parameters.kind)
-                strategies.add(parameters.strategy)
-        self.assertEqual(strategies, set(ScalingStrategy))
+                methods.add(parameters.method)
+        self.assertEqual(methods, set(ScalingMethod))
 
     def test_warns_about_another_scikit_learn_version(self) -> None:
         source: IncrementalScaler = StandardScalingParameters().build_scaler()
@@ -971,7 +975,7 @@ class TestAtomicSave(unittest.TestCase):
             content: bytes = path.read_bytes()
             fail: Callable[..., None] = mock.Mock(side_effect=OSError("disk full"))
             with (
-                mock.patch("data_scaler.scaler_state.np.savez", fail),
+                mock.patch("data_scaler.persistence.state.np.savez", fail),
                 self.assertRaises(OSError),
             ):
                 scaler.save(path)
@@ -982,7 +986,7 @@ class TestAtomicSave(unittest.TestCase):
 
 
 class TestScikitLearnInterop(unittest.TestCase):
-    def test_every_strategy_works_in_a_cloneable_pipeline(self) -> None:
+    def test_every_method_works_in_a_cloneable_pipeline(self) -> None:
         for parameters in ALL_METHODS:
             with self.subTest(parameters=parameters):
                 pipeline: PipelineLike[np.integer] = parameters.build_pipeline(

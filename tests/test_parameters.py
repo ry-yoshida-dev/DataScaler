@@ -17,10 +17,11 @@ from data_scaler import (
     Norm,
     NoScalingParameters,
     OutputDistribution,
-    PowerMethod,
     PowerScalingParameters,
+    PowerTransformation,
     QuantileScalingParameters,
     RobustScalingParameters,
+    ScalingMethod,
     ScalingParameters,
     StandardScalingParameters,
     UnitNormScalingParameters,
@@ -40,7 +41,9 @@ ALL_METHODS: tuple[ScalingParameters, ...] = (
         n_quantiles=50, output_distribution=OutputDistribution.NORMAL
     ),
     PowerScalingParameters(),
-    PowerScalingParameters(method=PowerMethod.BOX_COX, is_standardized=False),
+    PowerScalingParameters(
+        transformation=PowerTransformation.BOX_COX, is_standardized=False
+    ),
 )
 
 
@@ -147,7 +150,7 @@ class TestParameterValidation(unittest.TestCase):
                 is_nan_allowed=cast(bool, cast(object, 1))
             ),
             lambda: PowerScalingParameters(
-                method=cast(PowerMethod, cast(object, "box-cox"))
+                transformation=cast(PowerTransformation, cast(object, "box-cox"))
             ),
             lambda: UnitNormScalingParameters(norm=cast(Norm, cast(object, "l1"))),
             lambda: MinMaxScalingParameters(maximum=cast(float, cast(object, "1"))),
@@ -204,3 +207,14 @@ class TestParameterValidation(unittest.TestCase):
     def test_unit_norm_rejects_missing_values(self) -> None:
         with self.assertRaises(ValueError):
             _ = UnitNormScalingParameters(is_nan_allowed=True)
+
+
+class TestRegistry(unittest.TestCase):
+    def test_every_method_has_its_parameter_type(self) -> None:
+        for method in ScalingMethod:
+            with self.subTest(method=method):
+                self.assertIs(ScalingParameters.type_of(method)().method, method)
+
+    def test_rejects_a_second_parameter_type_for_a_method(self) -> None:
+        with self.assertRaises(TypeError):
+            _ = type("Duplicate", (NoScalingParameters,), {}, method=ScalingMethod.NONE)

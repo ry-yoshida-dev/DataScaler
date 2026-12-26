@@ -1,33 +1,37 @@
 from array_type import FloatArray, NumericArray
 
+from .configuration import ScalingConfigurationLike
+from .estimators import (
+    PipelineLike,
+    PredictorLike,
+    ProbabilisticPipelineLike,
+    ProbabilisticPredictorLike,
+    ScoringPipelineLike,
+    ScoringPredictorLike,
+    TransformerLike,
+)
 from .feature_scaling import FeatureScaling
-from .options import Norm, OutputDistribution, PowerMethod
-from .parameter import ScalingParameters
-from .parameters import (
+from .kind import ScalingKind
+from .loader import ScalerLoader
+from .method import ScalingMethod
+from .methods import (
     MaxAbsScalingParameters,
     MinMaxScalingParameters,
+    Norm,
     NoScalingParameters,
+    OutputDistribution,
     PowerScalingParameters,
+    PowerTransformation,
     QuantileScalingParameters,
     RobustScalingParameters,
     StandardScalingParameters,
     UnitNormScalingParameters,
 )
-from .pipeline import PipelineLike
-from .pipelines import ProbabilisticPipelineLike, ScoringPipelineLike
-from .predictor import PredictorLike
-from .predictors import ProbabilisticPredictorLike, ScoringPredictorLike
+from .parameter import ScalingParameters
+from .persistence import ScalerState
 from .scaler import Scaler
-from .scaler_loader import ScalerLoader
-from .scaler_state import ScalerState
 from .scalers import IncrementalScaler, InvertibleScaler
-from .scaling_configuration import ScalingConfigurationLike
-from .scaling_kind import ScalingKind
-from .scaling_strategy import ScalingStrategy
-from .statistic_constraint import StatisticConstraint
-from .statistic_shape import StatisticShape
-from .statistic_spec import StatisticSpec
-from .transformer import TransformerLike
+from .statistics import StatisticConstraint, StatisticShape, StatisticSpec
 from .types import JsonValue
 
 __all__ = [
@@ -43,7 +47,7 @@ __all__ = [
     "NumericArray",
     "OutputDistribution",
     "PipelineLike",
-    "PowerMethod",
+    "PowerTransformation",
     "PowerScalingParameters",
     "PredictorLike",
     "ProbabilisticPipelineLike",
@@ -56,7 +60,7 @@ __all__ = [
     "ScalingConfigurationLike",
     "ScalingKind",
     "ScalingParameters",
-    "ScalingStrategy",
+    "ScalingMethod",
     "ScoringPipelineLike",
     "ScoringPredictorLike",
     "StandardScalingParameters",
