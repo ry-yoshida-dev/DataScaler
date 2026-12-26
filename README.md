@@ -28,7 +28,9 @@ Fit on training samples only, then apply to anything else:
 ```python
 from data_scaler import RobustScalingParameters
 
-scaler = RobustScalingParameters(quantile_range=(10.0, 90.0)).build_scaler()
+scaler = RobustScalingParameters(
+    lower_percentile=10.0, upper_percentile=90.0
+).build_scaler()
 X_train_scaled = scaler.fit_transform(X_train)
 X_test_scaled = scaler.transform(X_test)
 X_test_restored = scaler.inverse_transform(X_test_scaled)

@@ -36,10 +36,12 @@ CONFIGURATIONS: tuple[ScalingParameters, ...] = (
     StandardScalingParameters(is_centered=False),
     StandardScalingParameters(is_scaled=False),
     MinMaxScalingParameters(),
-    MinMaxScalingParameters(feature_range=(-3.0, 7.5), is_clipped=True),
+    MinMaxScalingParameters(minimum=-3.0, maximum=7.5, is_clipped=True),
     MaxAbsScalingParameters(),
     RobustScalingParameters(),
-    RobustScalingParameters(quantile_range=(1.0, 99.0), is_unit_variance=True),
+    RobustScalingParameters(
+        lower_percentile=1.0, upper_percentile=99.0, is_unit_variance=True
+    ),
     UnitNormScalingParameters(),
     UnitNormScalingParameters(norm=Norm.L1),
     UnitNormScalingParameters(norm=Norm.MAX),

@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import override
 
+from parameter_validator import ParameterValidator
 from sklearn.preprocessing import RobustScaler
 
 from ..parameter import ScalingParameters
@@ -29,8 +30,10 @@ class RobustScalingParameters(ScalingParameters):
         Whether to subtract the median.
     is_scaled : bool
         Whether to divide by the quantile range.
-    quantile_range : tuple[float, float]
-        The lower and upper percentiles of the range.
+    lower_percentile : float
+        The percentile at the bottom of the range that scales each feature.
+    upper_percentile : float
+        The percentile at the top of the range that scales each feature.
     is_unit_variance : bool
         Whether normally distributed features end up with unit variance.
 
@@ -43,17 +46,26 @@ class RobustScalingParameters(ScalingParameters):
 
     is_centered: bool = True
     is_scaled: bool = True
-    quantile_range: tuple[float, float] = (25.0, 75.0)
+    lower_percentile: float = 25.0
+    upper_percentile: float = 75.0
     is_unit_variance: bool = False
 
     @override
     def _validate_values(self) -> None:
-        lower: float
-        upper: float
-        lower, upper = self.quantile_range
+        ParameterValidator.require_booleans(
+            is_centered=self.is_centered,
+            is_scaled=self.is_scaled,
+            is_unit_variance=self.is_unit_variance,
+        )
+        ParameterValidator.require_real_numbers(
+            lower_percentile=self.lower_percentile,
+            upper_percentile=self.upper_percentile,
+        )
+        lower: float = self.lower_percentile
+        upper: float = self.upper_percentile
         if not 0.0 <= lower < upper <= 100.0:
             raise ValueError(
-                f"quantile_range must be increasing within [0, 100], got {self.quantile_range}"
+                f"lower_percentile and upper_percentile must be increasing within [0, 100], got {lower} and {upper}"
             )
         if (
             self.is_scaled
@@ -61,7 +73,7 @@ class RobustScalingParameters(ScalingParameters):
             and (lower == 0.0 or upper == 100.0)
         ):
             raise ValueError(
-                f"is_unit_variance needs a quantile_range within (0, 100), got {self.quantile_range}"
+                f"is_unit_variance needs percentiles within (0, 100), got {lower} and {upper}"
             )
 
     @property
@@ -145,7 +157,7 @@ class RobustScalingParameters(ScalingParameters):
         return RobustScaler(
             with_centering=self.is_centered,
             with_scaling=self.is_scaled,
-            quantile_range=self.quantile_range,
+            quantile_range=(self.lower_percentile, self.upper_percentile),
             unit_variance=self.is_unit_variance,
         )
 

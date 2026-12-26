@@ -6,6 +6,7 @@ from typing import Final, override
 
 import numpy as np
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, PowerTransformer, StandardScaler
 
@@ -38,6 +39,11 @@ class PowerScalingParameters(ScalingParameters):
 
     method: PowerMethod = PowerMethod.YEO_JOHNSON
     is_standardized: bool = True
+
+    @override
+    def _validate_values(self) -> None:
+        ParameterValidator.require_instances(PowerMethod, method=self.method)
+        ParameterValidator.require_booleans(is_standardized=self.is_standardized)
 
     @property
     @override

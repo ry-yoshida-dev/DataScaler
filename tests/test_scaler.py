@@ -57,9 +57,11 @@ ALL_METHODS: tuple[ScalingParameters, ...] = (
     StandardScalingParameters(),
     StandardScalingParameters(is_centered=False),
     StandardScalingParameters(is_scaled=False),
-    MinMaxScalingParameters(feature_range=(-1.0, 1.0), is_clipped=True),
+    MinMaxScalingParameters(minimum=-1.0, maximum=1.0, is_clipped=True),
     MaxAbsScalingParameters(),
-    RobustScalingParameters(quantile_range=(10.0, 90.0), is_unit_variance=True),
+    RobustScalingParameters(
+        lower_percentile=10.0, upper_percentile=90.0, is_unit_variance=True
+    ),
     RobustScalingParameters(is_centered=False),
     UnitNormScalingParameters(norm=Norm.L1),
     QuantileScalingParameters(
@@ -530,19 +532,11 @@ class TestPersistence(unittest.TestCase):
         source: IncrementalScaler = MinMaxScalingParameters().build_scaler()
         source.fit(X)
         state: ScalerState = source.to_state()
-        values: list[JsonValue] = [
-            "ab",
-            [0.0],
-            [0.0, 1.0, 2.0],
-            [[0.0], 1.0],
-            [10**400, 10**401],
-        ]
+        values: list[JsonValue] = ["ab", [0.0], None, True, 10**400]
         for value in values:
             with self.subTest(value=value), self.assertRaises(ValueError):
                 _ = ScalerLoader.from_state(
-                    replace(
-                        state, parameters={**state.parameters, "feature_range": value}
-                    )
+                    replace(state, parameters={**state.parameters, "maximum": value})
                 )
 
     def test_rejects_damaged_files(self) -> None:
@@ -838,22 +832,27 @@ class TestImpossibleStatistics(unittest.TestCase):
                     _ = ScalerLoader.from_state(scaler.to_state())
 
     def test_robust_rejects_unit_variance_with_infinite_quantiles(self) -> None:
-        for quantile_range in ((0.0, 100.0), (0.0, 50.0), (50.0, 100.0)):
-            with self.subTest(quantile_range=quantile_range):
+        for lower, upper in ((0.0, 100.0), (0.0, 50.0), (50.0, 100.0)):
+            with self.subTest(lower=lower, upper=upper):
                 with self.assertRaises(ValueError):
                     _ = RobustScalingParameters(
-                        quantile_range=quantile_range, is_unit_variance=True
+                        lower_percentile=lower,
+                        upper_percentile=upper,
+                        is_unit_variance=True,
                     )
-                _ = RobustScalingParameters(quantile_range=quantile_range)
                 _ = RobustScalingParameters(
-                    quantile_range=quantile_range,
+                    lower_percentile=lower, upper_percentile=upper
+                )
+                _ = RobustScalingParameters(
+                    lower_percentile=lower,
+                    upper_percentile=upper,
                     is_unit_variance=True,
                     is_scaled=False,
                 )
 
     def test_fit_rejects_scales_that_underflow(self) -> None:
         scaler: Scaler = MinMaxScalingParameters(
-            feature_range=(0.0, 1e-300)
+            minimum=0.0, maximum=1e-300
         ).build_scaler()
         with self.assertRaisesRegex(ValueError, "positive"):
             scaler.fit(np.array([[-5e307], [5e307]]))

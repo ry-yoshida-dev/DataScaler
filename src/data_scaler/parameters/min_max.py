@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import cast, override
@@ -8,6 +7,7 @@ from typing import cast, override
 import numpy as np
 from array_type import FloatArray
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 from sklearn.preprocessing import MinMaxScaler
 
 from ..parameter import ScalingParameters
@@ -26,28 +26,32 @@ class MinMaxScalingParameters(ScalingParameters):
 
     Attributes
     ----------
-    feature_range : tuple[float, float]
-        The lower and upper bounds of the range.
+    minimum : float
+        The value that the smallest training value of each feature maps to.
+    maximum : float
+        The value that the largest training value of each feature maps to.
     is_clipped : bool
         Whether unseen values are clipped to the range.
 
     Raises
     ------
     ValueError
-        If the bounds are not finite and increasing.
+        If the bounds are not finite with minimum below maximum.
     """
 
-    feature_range: tuple[float, float] = (0.0, 1.0)
+    minimum: float = 0.0
+    maximum: float = 1.0
     is_clipped: bool = False
 
     @override
     def _validate_values(self) -> None:
-        lower: float
-        upper: float
-        lower, upper = self.feature_range
-        if not (math.isfinite(lower) and math.isfinite(upper) and lower < upper):
+        ParameterValidator.require_finite_numbers(
+            minimum=self.minimum, maximum=self.maximum
+        )
+        ParameterValidator.require_booleans(is_clipped=self.is_clipped)
+        if self.minimum >= self.maximum:
             raise ValueError(
-                f"feature_range must be finite and increasing, got {self.feature_range}"
+                f"minimum must be below maximum, got {self.minimum} and {self.maximum}"
             )
 
     @property
@@ -129,9 +133,8 @@ class MinMaxScalingParameters(ScalingParameters):
         if np.greater(data_min, data_max).any():
             raise ValueError("data_min_ must not exceed data_max_")
         self._require_close("data_range_", data_range, data_max - data_min)
-        lower: float
-        upper: float
-        lower, upper = self.feature_range
+        lower: float = self.minimum
+        upper: float = self.maximum
         with np.errstate(divide="ignore", invalid="ignore"):
             expected_scale: FloatArray = (upper - lower) / data_range
         self._require_scale("scale_", scale, expected_scale, fallback=upper - lower)
@@ -149,7 +152,9 @@ class MinMaxScalingParameters(ScalingParameters):
         MinMaxScaler
             The transformer.
         """
-        return MinMaxScaler(feature_range=self.feature_range, clip=self.is_clipped)
+        return MinMaxScaler(
+            feature_range=(self.minimum, self.maximum), clip=self.is_clipped
+        )
 
     @override
     def build_scaler(self) -> IncrementalScaler:

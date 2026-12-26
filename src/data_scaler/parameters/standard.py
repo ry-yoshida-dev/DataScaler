@@ -7,6 +7,7 @@ from typing import cast, override
 import numpy as np
 from array_type import FloatArray
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 from sklearn.preprocessing import StandardScaler
 
 from ..parameter import ScalingParameters
@@ -33,6 +34,12 @@ class StandardScalingParameters(ScalingParameters):
 
     is_centered: bool = True
     is_scaled: bool = True
+
+    @override
+    def _validate_values(self) -> None:
+        ParameterValidator.require_booleans(
+            is_centered=self.is_centered, is_scaled=self.is_scaled
+        )
 
     @property
     @override

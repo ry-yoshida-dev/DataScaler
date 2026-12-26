@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Final, cast, override
+from typing import cast, override
 
 import numpy as np
 from array_type import FloatArray
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 from sklearn.preprocessing import QuantileTransformer
 
 from ..options import OutputDistribution
@@ -17,8 +18,6 @@ from ..scaling_strategy import ScalingStrategy
 from ..statistic_constraint import StatisticConstraint
 from ..statistic_shape import StatisticShape
 from ..statistic_spec import StatisticSpec
-
-MAX_RANDOM_STATE: Final[int] = 2**32 - 1
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -53,16 +52,17 @@ class QuantileScalingParameters(ScalingParameters):
 
     @override
     def _validate_values(self) -> None:
+        ParameterValidator.require_integers(
+            n_quantiles=self.n_quantiles, subsample=self.subsample
+        )
+        ParameterValidator.require_instances(
+            OutputDistribution, output_distribution=self.output_distribution
+        )
+        ParameterValidator.require_seeds(random_state=self.random_state)
         if self.n_quantiles < 2:
             raise ValueError("n_quantiles must be at least 2")
         if self.subsample is not None and self.subsample < self.n_quantiles:
             raise ValueError("subsample must not be below n_quantiles")
-        if self.random_state is not None and not (
-            0 <= self.random_state <= MAX_RANDOM_STATE
-        ):
-            raise ValueError(
-                f"random_state must be within [0, {MAX_RANDOM_STATE}], got {self.random_state}"
-            )
 
     @property
     @override

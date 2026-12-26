@@ -18,7 +18,6 @@ Scaling and normalization strategies. Parameter classes configure a strategy and
 | [parameter.py](./parameter.py) | `ScalingParameters`, the abstract base class of configurations. |
 | [parameters/](./parameters/README.md) | Per-strategy parameter classes. |
 | [options/](./options/README.md) | Enums for the fields of parameter classes. |
-| [parameter_validator.py](./parameter_validator.py) | `ParameterValidator`, which checks fields against their annotations. |
 | [parameter_codec.py](./parameter_codec.py) | `ParameterCodec`, which converts parameters to and from JSON values. |
 | [scaling_configuration.py](./scaling_configuration.py) | `ScalingConfigurationLike`, what a scaler needs from its configuration. |
 | [scaler.py](./scaler.py) | `Scaler`, with strict `fit`, `transform`, and `save`. |

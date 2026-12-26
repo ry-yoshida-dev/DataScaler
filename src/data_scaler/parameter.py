@@ -9,10 +9,10 @@ from typing import TYPE_CHECKING, cast, overload
 import numpy as np
 from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 from sklearn.pipeline import Pipeline
 
 from .parameter_codec import ParameterCodec
-from .parameter_validator import ParameterValidator
 from .pipeline import PipelineLike
 from .pipelines import ProbabilisticPipelineLike, ScoringPipelineLike
 from .predictor import PredictorLike
@@ -44,12 +44,14 @@ class ScalingParameters(ABC):
         If a field does not have its annotated type.
     ValueError
         If a value is out of range for this strategy.
+    OverflowError
+        If an integer in a real-valued field is too large for a float.
     """
 
     is_nan_allowed: bool = False
 
     def __post_init__(self) -> None:
-        ParameterValidator.require_valid_fields(self)
+        ParameterValidator.require_booleans(is_nan_allowed=self.is_nan_allowed)
         self._validate_values()
 
     def encode(self) -> dict[str, JsonValue]:
@@ -211,7 +213,7 @@ class ScalingParameters(ABC):
         )
 
     def _validate_values(self) -> None:
-        """Check field values, whose types are already checked."""
+        """Check the fields that this strategy adds."""
         return None
 
     @staticmethod

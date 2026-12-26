@@ -20,6 +20,7 @@ classifiers = [
 dependencies = [
     "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@9000dfb88da405c2bff976895afdfff6a76096b4",
     "numpy>=2.2",
+    "parameter-validator @ git+https://github.com/ry-yoshida-dev/ParameterValidator.git@21143f0b95d4d01dd8096bd77833de6ef384c52d",
     "scikit-learn>=1.8",
 ]
 

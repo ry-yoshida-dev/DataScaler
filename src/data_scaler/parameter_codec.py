@@ -3,7 +3,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import fields, replace
 from enum import Enum
-from typing import TYPE_CHECKING, cast, get_origin, get_type_hints
+from numbers import Integral, Real
+from typing import TYPE_CHECKING, cast, get_type_hints
+
+import numpy as np
 
 from .types import JsonValue
 
@@ -74,23 +77,26 @@ class ParameterCodec:
         }
         try:
             return replace(parameter_type(), **decoded)
-        except TypeError as error:
+        except (TypeError, OverflowError) as error:
             raise ValueError(
                 f"Invalid values for {parameter_type.__name__}: {error}"
             ) from error
 
     @staticmethod
     def _encode_value(value: object) -> JsonValue:
+        # Validation accepts NumPy scalars, which JSON cannot hold.
         if isinstance(value, Enum):
             return cast(JsonValue, value.value)
-        if isinstance(value, tuple):
-            return list(cast(tuple[float, ...], value))
+        if isinstance(value, bool | np.bool_):
+            return bool(value)
+        if isinstance(value, Integral):
+            return int(value)
+        if isinstance(value, Real):
+            return float(value)
         return cast(JsonValue, value)
 
     @staticmethod
     def _decode_value(hint: object, value: JsonValue) -> object:
         if isinstance(hint, type) and issubclass(hint, Enum):
             return hint(value)
-        if get_origin(hint) is tuple and isinstance(value, list):
-            return tuple(value)
         return value

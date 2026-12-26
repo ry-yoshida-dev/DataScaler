@@ -7,6 +7,7 @@ from typing import override
 import numpy as np
 from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 from sklearn.preprocessing import Normalizer
 
 from ..options import Norm
@@ -43,6 +44,7 @@ class UnitNormScalingParameters(ScalingParameters):
 
     @override
     def _validate_values(self) -> None:
+        ParameterValidator.require_instances(Norm, norm=self.norm)
         if self.is_nan_allowed:
             raise ValueError("is_nan_allowed is not supported by unit norm scaling")
 

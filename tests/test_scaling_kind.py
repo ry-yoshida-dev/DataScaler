@@ -37,7 +37,7 @@ CASES: list[tuple[FeatureScaling | ScalingParameters, ScalingKind]] = [
     (FeatureScaling.UNIT_NORM, ScalingKind.SAMPLE_WISE),
     (UnitNormScalingParameters(norm=Norm.L1), ScalingKind.SAMPLE_WISE),
     (UnitNormScalingParameters(norm=Norm.MAX), ScalingKind.SAMPLE_WISE),
-    (MinMaxScalingParameters(feature_range=(-1.0, 1.0)), ScalingKind.AFFINE),
+    (MinMaxScalingParameters(minimum=-1.0, maximum=1.0), ScalingKind.AFFINE),
     (MinMaxScalingParameters(is_clipped=True), ScalingKind.MONOTONIC),
     (QuantileScalingParameters(n_quantiles=100), ScalingKind.MONOTONIC),
     (
