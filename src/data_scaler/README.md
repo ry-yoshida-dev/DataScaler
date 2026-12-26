@@ -11,6 +11,8 @@ Scaling and normalization methods. Parameter classes configure a method and buil
 | [method.py](./method.py) | `ScalingMethod`, the stable identifier of a method in configs and saved scalers. |
 | [parameter.py](./parameter.py) | `ScalingParameters`, the abstract base class of configurations, which looks up the parameter class of a method. |
 | [methods/](./methods/README.md) | Parameter classes of each method. |
+| [method_config.py](./method_config.py) | `ScalingMethodConfig`, a method and its parameters as written in a config section. |
+| [config/](./config/README.md) | YAML presets of every method at its defaults. |
 | [kind.py](./kind.py) | `ScalingKind`, what a method does to the values. |
 | [feature_scaling.py](./feature_scaling.py) | `FeatureScaling` enum, a shorthand for methods with default parameters. |
 | [configuration.py](./configuration.py) | `ScalingConfigurationLike`, what a scaler needs from its configuration. |

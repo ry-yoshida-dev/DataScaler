@@ -44,6 +44,24 @@ from data_scaler import FeatureScaling
 scaler = FeatureScaling.STANDARD.build_scaler()
 ```
 
+Build a method and its parameters from a Hydra config section; [presets](src/data_scaler/config/README.md) hold every parameter at its default:
+
+```yaml
+scaling:
+  method: robust
+  parameters:
+    lower_percentile: 10.0
+    upper_percentile: 90.0
+```
+
+```python
+from dataclass_initializer import DataclassInitializer
+
+from data_scaler import ScalingMethodConfig
+
+scaler = DataclassInitializer.build(ScalingMethodConfig, cfg.scaling).build_scaler()
+```
+
 Learn from data too large for memory:
 
 ```python

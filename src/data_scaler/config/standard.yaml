@@ -1,0 +1,5 @@
+method: standard
+parameters:
+  is_nan_allowed: false
+  is_centered: true
+  is_scaled: true

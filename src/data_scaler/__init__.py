@@ -14,6 +14,7 @@ from .feature_scaling import FeatureScaling
 from .kind import ScalingKind
 from .loader import ScalerLoader
 from .method import ScalingMethod
+from .method_config import ScalingMethodConfig
 from .methods import (
     MaxAbsScalingParameters,
     MinMaxScalingParameters,
@@ -61,6 +62,7 @@ __all__ = [
     "ScalingKind",
     "ScalingParameters",
     "ScalingMethod",
+    "ScalingMethodConfig",
     "ScoringPipelineLike",
     "ScoringPredictorLike",
     "StandardScalingParameters",
