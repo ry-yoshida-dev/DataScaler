@@ -15,6 +15,7 @@ Scaling and normalization methods. Parameter classes configure a method and buil
 | [config/](./config/README.md) | YAML presets of every method at its defaults. |
 | [kind.py](./kind.py) | `ScalingKind`, what a method does to the values. |
 | [feature_scaling.py](./feature_scaling.py) | `FeatureScaling` enum, a shorthand for methods with default parameters. |
+| [fixed_standardizer.py](./fixed_standardizer.py) | `FixedStandardizer`, standardization of arrays and tensors with a given mean and standard deviation. |
 | [configuration.py](./configuration.py) | `ScalingConfigurationLike`, what a scaler needs from its configuration. |
 | [scaler.py](./scaler.py) | `Scaler`, with strict `fit`, `transform`, and `save`. |
 | [scalers/](./scalers/README.md) | Scalers with more capabilities. |

@@ -84,6 +84,17 @@ restored = ScalerLoader.load(Path("scaler.npz"), IncrementalScaler)
 restored.partial_fit(batch)
 ```
 
+Standardize with statistics that are given instead of learned, such as those a neural network was trained with. Arrays and PyTorch tensors of any shape work; PyTorch is needed for tensors only:
+
+```python
+from data_scaler import FixedStandardizer
+
+imagenet = FixedStandardizer(
+    mean=(0.485, 0.456, 0.406), standard_deviation=(0.229, 0.224, 0.225)
+)
+images = imagenet.transform(images, axis=1)  # (B, 3, H, W), values in [0, 1]
+```
+
 Prevent leakage during cross-validation by making scaling part of the estimator:
 
 ```python
