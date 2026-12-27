@@ -13,6 +13,7 @@ from .estimators import (
     TransformerLike,
 )
 from .feature_scaling import FeatureScaling
+from .fixed_standardizer import FixedStandardizer
 from .kind import ScalingKind
 from .loader import ScalerLoader
 from .method import ScalingMethod
@@ -39,6 +40,7 @@ from .types import JsonValue
 
 __all__ = [
     "FeatureScaling",
+    "FixedStandardizer",
     "FloatArray",
     "IncrementalScaler",
     "InvertibleScaler",
